@@ -1,0 +1,1 @@
+ok - canary for testing the uptime alert path (TRI-119). Test URL: https://api.github.com/repos/Tribe-Bros/uptime/contents/test/canary.txt (404 when this file is missing).

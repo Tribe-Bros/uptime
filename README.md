@@ -15,7 +15,7 @@ Add your GitHub username to `assignees.txt`, and/or watch this repo (**Watch →
 Edit `urls.txt` (one URL per line) and commit to `main`.
 
 ## Test the alert path
-Actions → uptime → Run workflow → `test_url` = a URL that returns non-200. Run it twice; the second run fails and opens the issue. Then make the URL return 200 and run again (or wait for the next scheduled run) to close the issue. Test runs check only `test_url` and leave the real sites' state alone.
+Actions → uptime → Run workflow → `test_url` = a URL that returns non-200. Run it twice; the second run fails and opens the issue. Easy test URL: `https://api.github.com/repos/Tribe-Bros/uptime/contents/test/canary.txt`. Delete `test/canary.txt` and it returns 404. Then make the URL return 200 (restore the file) and run again (or wait for the next scheduled run) to close the issue. Test runs check only `test_url` and leave the real sites' state alone.
 
 ## Notes
 - The repo is public on purpose. On the free plan a private repo gets 2,000 Actions minutes a month, and this needs about 4,300. Public repos get unlimited free minutes. The repo contains only URLs that are already public, and no secrets.
