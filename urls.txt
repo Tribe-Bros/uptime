@@ -1,0 +1,4 @@
+# One URL per line. Up = HTTP 200 within 10 s. Two failed checks in a row = alert.
+https://nightlifeheroes.com/
+https://spincover.app/
+https://spincover.app/api/health

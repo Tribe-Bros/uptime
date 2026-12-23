@@ -1,0 +1,24 @@
+# uptime
+
+Uptime checks for Tribe Brothers sites. It runs on GitHub Actions and needs no third-party account.
+
+- **What:** every 10 minutes, each URL in [`urls.txt`](urls.txt) must return HTTP 200 within 10 s.
+- **Alert:** a URL that fails **2 checks in a row**
+  1. fails the workflow run. GitHub emails the person who owns the schedule, which is whoever last edited the workflow file.
+  2. opens (or updates) one issue titled `DOWN: <url>`. Anyone **watching** this repo gets an email.
+- **Recovery:** the next passing check comments on the issue and closes it.
+
+## Get the alerts
+Watch this repo (**Watch → All Activity**). Keep GitHub email notifications for Actions and for watched repos turned on (Settings → Notifications).
+
+## Add or remove a URL
+Edit `urls.txt` (one URL per line) and commit to `main`.
+
+## Test the alert path
+Actions → uptime → Run workflow → `test_url` = a URL that returns non-200. Run it twice; the second run fails and opens the issue. Then make the URL return 200 and run again (or wait for the next scheduled run) to close the issue. Test runs check only `test_url` and leave the real sites' state alone.
+
+## Notes
+- The repo is public on purpose. On the free plan a private repo gets 2,000 Actions minutes a month, and this needs about 4,300. Public repos get unlimited free minutes. The repo contains only URLs that are already public, and no secrets.
+- GitHub may start scheduled runs a few minutes late when it is busy, so detection can take about 20–30 minutes.
+- State (the consecutive-failure count) is carried between runs in the Actions cache.
+- GitHub pauses scheduled workflows after 60 days with no activity in the repo. The keepalive step pushes an empty commit after 50 quiet days.
