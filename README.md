@@ -5,11 +5,11 @@ Uptime checks for Tribe Brothers sites. It runs on GitHub Actions and needs no t
 - **What:** every 10 minutes, each URL in [`urls.txt`](urls.txt) must return HTTP 200 within 10 s.
 - **Alert:** a URL that fails **2 checks in a row**
   1. fails the workflow run. GitHub emails the person who owns the schedule, which is whoever last edited the workflow file.
-  2. opens (or updates) one issue titled `DOWN: <url>`. Anyone **watching** this repo gets an email.
+  2. opens (or updates) one issue titled `DOWN: <url>`, assigned to the people in [`assignees.txt`](assignees.txt). Assignees and repo watchers get an email.
 - **Recovery:** the next passing check comments on the issue and closes it.
 
 ## Get the alerts
-Watch this repo (**Watch → All Activity**). Keep GitHub email notifications for Actions and for watched repos turned on (Settings → Notifications).
+Add your GitHub username to `assignees.txt`, and/or watch this repo (**Watch → All Activity**). Keep GitHub email notifications for Actions and for watched repos turned on (Settings → Notifications).
 
 ## Add or remove a URL
 Edit `urls.txt` (one URL per line) and commit to `main`.

@@ -26,6 +26,7 @@ LABEL = "uptime"
 TITLE_PREFIX = "DOWN: "
 STATE_FILE = os.environ.get("STATE_FILE", "state/state.json")
 URLS_FILE = os.environ.get("URLS_FILE", "urls.txt")
+ASSIGNEES_FILE = os.environ.get("ASSIGNEES_FILE", "assignees.txt")
 REPO = os.environ["GITHUB_REPOSITORY"]
 TOKEN = os.environ["GITHUB_TOKEN"]
 RUN_URL = "{}/{}/actions/runs/{}".format(
@@ -82,6 +83,14 @@ def check(url):
     return True, "HTTP 200 in {:.2f}s".format(elapsed)
 
 
+def read_list(path):
+    try:
+        with open(path) as f:
+            return [l.strip() for l in f if l.strip() and not l.startswith("#")]
+    except OSError:
+        return []
+
+
 def load_state():
     try:
         with open(STATE_FILE) as f:
@@ -113,8 +122,7 @@ def main():
         # Manual test run: only touch the test URL, leave production state alone.
         targets = [TEST_URL]
     else:
-        with open(URLS_FILE) as f:
-            targets = [l.strip() for l in f if l.strip() and not l.startswith("#")]
+        targets = read_list(URLS_FILE)
         # Keep rechecking anything with an open DOWN issue so it can close itself.
         targets += [u for u in issues if u not in targets]
 
@@ -153,7 +161,8 @@ def main():
                 status = "DOWN (updated #{})".format(issue["number"])
             else:
                 new = gh("POST", "/repos/{}/issues".format(REPO),
-                         {"title": TITLE_PREFIX + url, "body": body, "labels": [LABEL]})
+                         {"title": TITLE_PREFIX + url, "body": body, "labels": [LABEL],
+                          "assignees": read_list(ASSIGNEES_FILE)})
                 status = "DOWN (opened #{})".format(new["number"])
         else:
             status = "failed once, will alert if the next check fails too"

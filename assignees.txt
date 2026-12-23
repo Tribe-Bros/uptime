@@ -1,0 +1,3 @@
+# GitHub users assigned to every DOWN issue. Assignees get an email even if they do not watch the repo.
+nicktribereal
+steven-tribe
