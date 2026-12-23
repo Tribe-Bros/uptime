@@ -1,0 +1,1 @@
+ok - canary used to test the uptime alert path (TRI-119). Delete this file to make the canary URL return 404.
