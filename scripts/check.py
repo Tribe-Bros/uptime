@@ -1,10 +1,14 @@
 #!/usr/bin/env python3
 """Uptime check for Tribe Brothers sites.
 
-Runs every 10 minutes from GitHub Actions. For each URL:
+Scheduled every 10 minutes from GitHub Actions (GitHub often runs it far
+less often). For each URL:
   - up   = HTTP 200 (after redirects) within TIMEOUT seconds
-  - down = anything else, two checks in a row (state carried between runs
-           in state/state.json via the Actions cache)
+  - down = anything else, two checks in a row. A failed URL is rechecked
+           RECHECK_DELAY seconds later in the same run, so one run can confirm
+           an outage without waiting for the next scheduled run. The failure
+           count is also carried between runs in state/state.json via the
+           Actions cache.
 
 When a URL is confirmed down, this script opens (or updates) one issue
 titled "DOWN: <url>" and exits 1 so the run fails and GitHub emails.
@@ -22,6 +26,7 @@ from datetime import datetime, timezone
 
 TIMEOUT = 10  # seconds; slower than this counts as a failure
 FAILS_TO_ALERT = 2  # consecutive failed checks before alerting
+RECHECK_DELAY = int(os.environ.get("RECHECK_DELAY", "60"))  # seconds before rechecking a failure in the same run
 LABEL = "uptime"
 TITLE_PREFIX = "DOWN: "
 STATE_FILE = os.environ.get("STATE_FILE", "state/state.json")
@@ -127,13 +132,31 @@ def main():
         targets += [u for u in issues if u not in targets]
 
     state = load_state()
-    rows, down = [], []
-    for url in targets:
-        ok, detail = check(url)
+
+    def record(url, ok, detail):
         prev = state.get(url, {})
         fails = 0 if ok else prev.get("fails", 0) + 1
         since = prev.get("since") if (not ok and prev.get("since")) else (None if ok else now())
         state[url] = {"fails": fails, "since": since, "last": detail, "checked": now()}
+
+    results = {}
+    for url in targets:
+        results[url] = check(url)
+        record(url, *results[url])
+
+    # Recheck anything that failed but is not yet confirmed down, after a short wait.
+    retry = [u for u in targets if not results[u][0] and state[u]["fails"] < FAILS_TO_ALERT]
+    if retry:
+        print("Failed once, rechecking in {}s: {}".format(RECHECK_DELAY, ", ".join(retry)))
+        time.sleep(RECHECK_DELAY)
+        for url in retry:
+            results[url] = check(url)
+            record(url, *results[url])
+
+    rows, down = [], []
+    for url in targets:
+        ok, detail = results[url]
+        fails, since = state[url]["fails"], state[url]["since"]
         issue = issues.get(url)
 
         if ok:
