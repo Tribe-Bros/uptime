@@ -1,0 +1,37 @@
+name: error-alert
+
+# PostHog error-tracking alerts (TRI-113) open an issue titled "ERROR: ..." here
+# through the PostHog GitHub app. This assigns it to the people in assignees.txt
+# so they get an email, the same way "DOWN:" uptime issues do.
+# Event-driven, so it runs within seconds (unlike the throttled schedule).
+
+on:
+  issues:
+    types: [opened]
+
+permissions:
+  issues: write
+
+jobs:
+  assign:
+    if: startsWith(github.event.issue.title, 'ERROR:') && github.event.issue.user.type == 'Bot'
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: assignees.txt
+          sparse-checkout-cone-mode: false
+      - name: Assign and label
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ISSUE: ${{ github.event.issue.number }}
+        run: |
+          set -euo pipefail
+          args=()
+          while read -r u; do
+            u="${u%%#*}"; u="$(echo "$u" | xargs)"
+            [ -n "$u" ] && args+=(--add-assignee "$u")
+          done < assignees.txt
+          gh label create error-alert --color B60205 --description "PostHog error-tracking alert" -R "$GITHUB_REPOSITORY" 2>/dev/null || true
+          gh issue edit "$ISSUE" -R "$GITHUB_REPOSITORY" --add-label error-alert "${args[@]}"
