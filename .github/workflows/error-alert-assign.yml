@@ -1,0 +1,23 @@
+name: error-alert-assign
+
+# PostHog error-tracking alerts (TRI-113) open issues here through the PostHog GitHub app,
+# titled "[SpinCover error] ..." or "[SpinCover spike] ...". The app can't set assignees, so
+# this assigns both founders, which makes GitHub email them (same path as the DOWN: alerts).
+
+on:
+  issues:
+    types: [opened]
+
+permissions:
+  issues: write
+
+jobs:
+  assign:
+    if: startsWith(github.event.issue.title, '[SpinCover error]') || startsWith(github.event.issue.title, '[SpinCover spike]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ISSUE: ${{ github.event.issue.number }}
+        run: gh issue edit "$ISSUE" --repo "$GITHUB_REPOSITORY" --add-assignee steven-tribe,nicktribereal
